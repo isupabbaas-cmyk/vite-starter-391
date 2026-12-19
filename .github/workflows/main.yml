@@ -7,9 +7,10 @@ on:
         description: 'Pilih Versi OS / Game Environment'
         required: true
         type: choice
-        default: 'minecraft-1.20.4'
+        default: 'windows-2022'
         options:
           - windows-latest
+          - windows-winrust
           - windows-2025
           - windows-2022
           - tiny11
@@ -23,6 +24,7 @@ on:
           - macos-26
           - macos-15-intel
           - macos-latest
+          - game-cxw-26.3
           - minecraft-1.21.11
           - minecraft-1.21.10
           - minecraft-1.21.9
@@ -53,18 +55,18 @@ on:
 
 jobs:
   deploy-workspace:
-    runs-on: ${{ ((github.event.inputs.osChoice || 'minecraft-1.20.4') == 'tiny11' && 'ubuntu-22.04') || (((github.event.inputs.osChoice || 'minecraft-1.20.4') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'minecraft-1.20.4') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'minecraft-1.20.4') == 'ubuntu-mate' || startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'game-')) && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'minecraft-1.20.4') }}
+    runs-on: ${{ ((github.event.inputs.osChoice || 'windows-2022') == 'tiny11' && 'ubuntu-22.04') || ((github.event.inputs.osChoice || 'windows-2022') == 'windows-winrust' && 'windows-latest') || (((github.event.inputs.osChoice || 'windows-2022') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'windows-2022') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'windows-2022') == 'ubuntu-mate' || startsWith(github.event.inputs.osChoice || 'windows-2022', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'windows-2022', 'game-')) && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'windows-2022') }}
     timeout-minutes: 360
 
     steps:
       - name: Menghubungkan ke ThyoCloud Service (Windows)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'windows') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'windows') }}
         shell: pwsh
         env:
           USER: ${{ github.event.inputs.customUsername || 'GG' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'minecraft-1.20.4' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
           TIMEOUT_MIN: '360'
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:PASS)) { Write-Host "::add-mask::$env:PASS" }
@@ -98,13 +100,13 @@ jobs:
           }
 
       - name: Menghubungkan ke ThyoCloud Service (Linux / Ubuntu GUI / Tiny11 / Games)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'ubuntu') || (github.event.inputs.osChoice || 'minecraft-1.20.4') == 'tiny11' || startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'game-') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'ubuntu') || (github.event.inputs.osChoice || 'windows-2022') == 'tiny11' || startsWith(github.event.inputs.osChoice || 'windows-2022', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'windows-2022', 'game-') }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'GG' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'minecraft-1.20.4' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
@@ -129,13 +131,13 @@ jobs:
           fi
 
       - name: Menghubungkan ke ThyoCloud Service (macOS VNC)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'minecraft-1.20.4', 'macos') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'macos') }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'GG' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'minecraft-1.20.4' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
